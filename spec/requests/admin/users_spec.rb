@@ -50,6 +50,35 @@ RSpec.describe "Admin::Users", type: :request do
     end
   end
 
+  describe "PATCH /admin/users/:id" do
+    let(:user) { create(:user) }
+
+    it "allows admin to update user role" do
+      patch admin_user_path(user), params: {
+        user: { role: "admin" }
+      }
+
+      expect(user.reload.admin?).to be true
+    end
+
+    it "allows admin to upload avatar via ActiveStorage" do
+      patch admin_user_path(user), params: {
+        user: { avatar: fixture_file_upload(Rails.root.join('spec/fixtures/files/ruby.jpg'), 'image/png') }
+      }
+
+      expect(user.reload.avatar).to be_attached
+    end
+
+    it "allows admin to set avatar via URL" do
+      patch admin_user_path(user), params: {
+        user: { avatar_image: "https://example.com/avatar.png" }
+      }
+
+      expect(user.reload.avatar_image).to eq("https://example.com/avatar.png")
+    end
+  end
+
+
   describe "DELETE /admin/users/:id" do
     it "allows admin to delete a user" do
       user = create(:user)
