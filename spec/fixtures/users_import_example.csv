@@ -1,0 +1,9 @@
+Full Name,Email,Password,Role,Avatar URL
+John Doe,john.doe@example.com,password123,user,https://i.pravatar.cc/150?img=1
+Jane Smith,jane.smith@example.com,password123,admin,https://i.pravatar.cc/150?img=2
+Bob Johnson,bob.johnson@example.com,,user,https://i.pravatar.cc/150?img=3
+Alice Williams,alice.williams@example.com,securepass,user,
+Charlie Brown,charlie.brown@example.com,password123,admin,https://i.pravatar.cc/150?img=5
+
+
+
