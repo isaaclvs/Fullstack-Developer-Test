@@ -5,6 +5,7 @@ Rails.application.routes.draw do
 
   namespace :admin do
     get 'dashboard', to: 'dashboard#index', as: :dashboard
+
     resources :users do
       collection do
         post :import
@@ -13,6 +14,8 @@ Rails.application.routes.draw do
         patch :toggle_role
       end
     end
+
+    resources :imports, only: [:new, :create, :show]
   end
 
   resource :profile, controller: "users", only: [:show, :edit, :update, :destroy]
