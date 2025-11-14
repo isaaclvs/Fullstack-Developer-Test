@@ -1,16 +1,59 @@
-<h1>Welcome!</h1>
+<div class="row">
+  <div class="col-md-8 offset-md-2">
+    <div class="text-center mb-5">
+      <h1 class="display-4 mb-3">Welcome to User Management System</h1>
+      <p class="lead">Manage your users efficiently and securely</p>
+    </div>
 
-<% if user_signed_in? %>
-  <p>Hello, <%= current_user.full_name.presence || current_user.email %> 👋</p>
-
-  <% if current_user.avatar_image.attached? %>
-    <%= image_tag current_user.avatar_image, class: "w-24 h-24 rounded-full" %>
-  <% end %>
-
-  <%= link_to "Edit profile", edit_user_registration_path, class: "btn btn-primary" %>
-  <%= link_to "Sign out", destroy_user_session_path, data: { turbo_method: :delete }, class: "btn btn-secondary" %>
-<% else %>
-  <p>You are not logged in.</p>
-  <%= link_to "Sign in", new_user_session_path, class: "btn btn-primary" %>
-  <%= link_to "Sign up", new_user_registration_path, class: "btn btn-secondary" %>
-<% end %>
+    <% if user_signed_in? %>
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="mb-3">
+            <% if current_user.avatar.attached? %>
+              <%= image_tag current_user.avatar, class: "rounded-circle", style: "width: 120px; height: 120px; object-fit: cover;" %>
+            <% elsif current_user.avatar_image.present? %>
+              <%= image_tag current_user.avatar_image, class: "rounded-circle", style: "width: 120px; height: 120px; object-fit: cover;", onerror: "this.style.display='none'; this.nextElementSibling.style.display='flex';" %>
+              <div class="badge bg-secondary rounded-circle d-none mx-auto" style="width: 120px; height: 120px; line-height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                <%= current_user.full_name.first.upcase %>
+              </div>
+            <% else %>
+              <div class="badge bg-secondary rounded-circle mx-auto" style="width: 120px; height: 120px; line-height: 120px; display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+                <%= current_user.full_name.first.upcase %>
+              </div>
+            <% end %>
+          </div>
+          <h3>Hello, <%= current_user.full_name.presence || current_user.email %>! 👋</h3>
+          <p class="text-muted">Welcome back to your dashboard</p>
+          <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+            <% if current_user.admin? %>
+              <%= link_to "Admin Dashboard", admin_dashboard_path, class: "btn btn-primary" %>
+              <%= link_to "Manage Users", admin_users_path, class: "btn btn-outline-primary" %>
+            <% end %>
+            <%= link_to "My Profile", profile_path, class: "btn btn-success" %>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <div class="row">
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body text-center">
+              <h3 class="card-title">Sign In</h3>
+              <p class="card-text">Already have an account? Sign in to continue.</p>
+              <%= link_to "Sign In", new_user_session_path, class: "btn btn-primary" %>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 mb-4">
+          <div class="card h-100">
+            <div class="card-body text-center">
+              <h3 class="card-title">Sign Up</h3>
+              <p class="card-text">New here? Create an account to get started.</p>
+              <%= link_to "Sign Up", new_user_registration_path, class: "btn btn-success" %>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+</div>
