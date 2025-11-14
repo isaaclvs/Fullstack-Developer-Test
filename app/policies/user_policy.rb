@@ -50,4 +50,8 @@ class UserPolicy < ApplicationPolicy
   def toggle_role?
     user.admin?
   end
+
+  def import?
+    user.admin?
+  end
 end
