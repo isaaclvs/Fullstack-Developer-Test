@@ -74,3 +74,4 @@ end
 
 gem "devise", "~> 4.9"
 gem 'pundit'
+gem 'roo', '~> 2.10' # For reading CSV and Excel files
