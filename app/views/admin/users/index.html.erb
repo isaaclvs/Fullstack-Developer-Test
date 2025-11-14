@@ -1,6 +1,44 @@
 <div class="d-flex justify-content-between align-items-center mb-4">
   <h1>Users Management</h1>
-  <%= link_to "New User", new_admin_user_path, class: "btn btn-primary" %>
+  <div class="btn-group">
+    <%= link_to "New User", new_admin_user_path, class: "btn btn-primary" %>
+    <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#importModal">
+      Import Users
+    </button>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" aria-labelledby="importModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="importModalLabel">Import Users from Spreadsheet</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <%= form_with url: import_admin_users_path, method: :post, multipart: true, local: true do |form| %>
+        <div class="modal-body">
+          <p class="text-muted">Upload a CSV or Excel file to import users.</p>
+          <p class="small text-muted mb-3">
+            <strong>Expected format:</strong><br>
+            Column 1: Full Name (required)<br>
+            Column 2: Email (required)<br>
+            Column 3: Password (optional, random will be generated if empty)<br>
+            Column 4: Role (optional, 'user' or 'admin', defaults to 'user')<br>
+            Column 5: Avatar URL (optional)
+          </p>
+          <div class="mb-3">
+            <%= form.file_field :file, accept: ".csv,.xls,.xlsx", class: "form-control", required: true %>
+            <div class="form-text">Supported formats: CSV, XLS, XLSX</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <%= form.submit "Import Users", class: "btn btn-success" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
 </div>
 
 <% if @users.any? %>
