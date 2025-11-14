@@ -1,0 +1,13 @@
+<h1>User Import</h1>
+
+<%= form_with model: [:admin, @import], local: true do |f| %>
+  <div>
+    <%= f.label :file, "Upload File (CSV or XLSX)" %><br>
+    <%= f.file_field :file %>
+  </div>
+
+  <div style="margin-top: 1rem;">
+    <%= f.submit "Start Import" %>
+  </div>
+<% end %>
+

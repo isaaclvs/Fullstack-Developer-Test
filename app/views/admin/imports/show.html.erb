@@ -1,0 +1,14 @@
+<h1>Import Details</h1>
+
+<p><strong>Status:</strong> <%= @import.status %></p>
+<p><strong>Processed Rows:</strong> <%= @import.processed_rows %></p>
+<p><strong>Total Rows:</strong> <%= @import.total_rows %></p>
+
+<% if @import.file.attached? %>
+  <p>
+    <strong>Uploaded File:</strong>
+    <%= link_to @import.file.filename, url_for(@import.file) %>
+  </p>
+<% end %>
+
+
