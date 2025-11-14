@@ -6,6 +6,9 @@ Rails.application.routes.draw do
   namespace :admin do
     get 'dashboard', to: 'dashboard#index', as: :dashboard
     resources :users do
+      collection do
+        post :import
+      end
       member do
         patch :toggle_role
       end
