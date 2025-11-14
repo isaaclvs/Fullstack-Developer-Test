@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   devise_for :users
 
   namespace :admin do
+    get 'dashboard', to: 'dashboard#index', as: :dashboard
     resources :users do
       member do
         patch :toggle_role
