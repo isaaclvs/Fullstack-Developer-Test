@@ -1,4 +1,6 @@
 Rails.application.routes.draw do
+  get 'users/show'
+  get 'users/edit'
   devise_for :users
 
   namespace :admin do
@@ -8,6 +10,8 @@ Rails.application.routes.draw do
       end
     end
   end
+
+  resource :profile, controller: "users", only: [:show, :edit, :update, :destroy]
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
