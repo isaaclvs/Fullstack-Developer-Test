@@ -21,21 +21,30 @@ class UserImportJob < ApplicationJob
       errors = []
       
       # Skip header row (row 1)
+      # Process from row 2 to last_row, but check for valid data
       (2..sheet.last_row).each do |row_num|
         begin
           row = sheet.row(row_num)
           
-          # Skip empty rows
-          next if row.all?(&:blank?)
+          # Skip nil rows
+          next if row.nil?
+          
+          # Convert row to array
+          row_array = row.is_a?(Array) ? row : row.to_a
+          
+          # Skip if all cells are nil or blank (empty rows)
+          next if row_array.all? { |cell| cell.nil? || (cell.respond_to?(:strip) && cell.to_s.strip.blank?) }
           
           # Expected format: full_name, email, password, role (optional), avatar_image (optional)
-          full_name = row[0]&.to_s&.strip
-          email = row[1]&.to_s&.strip
-          password = row[2]&.to_s&.strip.presence || SecureRandom.hex(8)
-          role = row[3]&.to_s&.strip&.downcase&.presence || 'user'
-          avatar_image = row[4]&.to_s&.strip.presence
+          full_name = row_array[0]&.to_s&.strip
+          email = row_array[1]&.to_s&.strip
           
+          # Skip if essential fields are blank (this also handles empty rows)
           next if full_name.blank? || email.blank?
+          
+          password = row_array[2]&.to_s&.strip.presence || SecureRandom.hex(8)
+          role = row_array[3]&.to_s&.strip&.downcase&.presence || 'user'
+          avatar_image = row_array[4]&.to_s&.strip.presence
           
           # Validate role
           role = 'user' unless %w[user admin].include?(role)
