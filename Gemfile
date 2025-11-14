@@ -71,6 +71,9 @@ group :development do
   # gem "spring"
 end
 
+group :test do
+  gem 'simplecov', require: false
+end
 
 gem "devise", "~> 4.9"
 gem 'pundit'
