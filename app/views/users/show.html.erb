@@ -1,2 +1,70 @@
-<h1>Users#show</h1>
-<p>Find me in app/views/users/show.html.erb</p>
+<div class="row">
+  <div class="col-md-8 offset-md-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1>My Profile</h1>
+      <%= link_to "Edit Profile", edit_profile_path, class: "btn btn-primary" %>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        <div class="row mb-4">
+          <div class="col-md-4 text-center">
+            <% if @user.avatar.attached? %>
+              <%= image_tag @user.avatar, class: "img-thumbnail rounded-circle", style: "width: 200px; height: 200px; object-fit: cover;" %>
+            <% elsif @user.avatar_image.present? %>
+              <%= image_tag @user.avatar_image, class: "img-thumbnail rounded-circle", style: "width: 200px; height: 200px; object-fit: cover;", onerror: "this.style.display='none'; this.nextElementSibling.style.display='flex';" %>
+              <div class="badge bg-secondary rounded-circle d-none" style="width: 200px; height: 200px; line-height: 200px; display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                <%= @user.full_name.first.upcase %>
+              </div>
+            <% else %>
+              <div class="badge bg-secondary rounded-circle" style="width: 200px; height: 200px; line-height: 200px; display: flex; align-items: center; justify-content: center; font-size: 4rem;">
+                <%= @user.full_name.first.upcase %>
+              </div>
+            <% end %>
+          </div>
+          <div class="col-md-8">
+            <h2><%= @user.full_name %></h2>
+            <p class="text-muted"><%= @user.email %></p>
+            <p>
+              <span class="badge <%= @user.admin? ? 'bg-primary' : 'bg-success' %> fs-6">
+                <%= @user.role.capitalize %>
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <strong>Full Name:</strong>
+            <p><%= @user.full_name %></p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <strong>Email:</strong>
+            <p><%= @user.email %></p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <strong>Role:</strong>
+            <p>
+              <span class="badge <%= @user.admin? ? 'bg-primary' : 'bg-success' %>">
+                <%= @user.role.capitalize %>
+              </span>
+            </p>
+          </div>
+          <div class="col-md-6 mb-3">
+            <strong>Member Since:</strong>
+            <p><%= @user.created_at.strftime("%B %d, %Y") %></p>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+          <%= link_to "Edit Profile", edit_profile_path, class: "btn btn-primary" %>
+          <%= button_to "Delete Account", profile_path, method: :delete, class: "btn btn-danger", form: { data: { turbo_confirm: "Are you sure you want to delete your account? This action cannot be undone." } } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
