@@ -58,13 +58,13 @@ puts "Creating additional regular users..."
   puts "✓ Created user: #{user.email}"
 end
 
-puts "\n" + "="*50
+puts "\n#{'=' * 50}"
 puts "Seeds completed successfully!"
-puts "="*50
+puts "=" * 50
 puts "\nDefault credentials:"
 puts "  Admin: admin@example.com / password123"
 puts "  User:  user@example.com / password123"
 puts "\nTotal users created: #{User.count}"
 puts "  - Admins: #{User.where(role: :admin).count}"
 puts "  - Regular users: #{User.where(role: :user).count}"
-puts "="*50
+puts "=" * 50
