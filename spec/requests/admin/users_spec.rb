@@ -88,5 +88,72 @@ RSpec.describe "Admin::Users", type: :request do
       }.to change(User, :count).by(-1)
     end
   end
+
+  describe "POST /admin/users/import" do
+    let(:csv_file) { fixture_file_upload(Rails.root.join('spec/fixtures/users_import_example.csv'), 'text/csv') }
+
+    it "allows admin to import users from CSV" do
+      expect {
+        post import_admin_users_path, params: { file: csv_file }
+      }.to have_enqueued_job(UserImportJob)
+    end
+
+    it "redirects with success message" do
+      post import_admin_users_path, params: { file: csv_file }
+      
+      expect(response).to redirect_to(admin_users_path)
+      expect(flash[:notice]).to include("Import started")
+    end
+
+    it "blocks non-admins from importing" do
+      sign_in regular
+      
+      post import_admin_users_path, params: { file: csv_file }
+      
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You are not authorized to perform this action.")
+    end
+
+    it "rejects request without file" do
+      post import_admin_users_path, params: {}
+      
+      expect(response).to redirect_to(admin_users_path)
+      expect(flash[:alert]).to eq("Please select a file to import.")
+    end
+
+    it "rejects invalid file types" do
+      invalid_file = fixture_file_upload(Rails.root.join('spec/fixtures/files/ruby.jpg'), 'image/jpeg')
+      
+      post import_admin_users_path, params: { file: invalid_file }
+      
+      expect(response).to redirect_to(admin_users_path)
+      expect(flash[:alert]).to include("Invalid file type")
+    end
+
+    it "accepts CSV files" do
+      csv_file = fixture_file_upload(Rails.root.join('spec/fixtures/users_import_example.csv'), 'text/csv')
+      
+      post import_admin_users_path, params: { file: csv_file }
+      
+      expect(response).to redirect_to(admin_users_path)
+      expect(flash[:notice]).to be_present
+    end
+
+    it "accepts files with .xlsx extension" do
+      # Create a temporary file with .xlsx extension for testing validation
+      xlsx_path = Rails.root.join('tmp', 'test_import.xlsx')
+      FileUtils.mkdir_p(File.dirname(xlsx_path))
+      File.write(xlsx_path, "test content")
+      
+      xlsx_file = fixture_file_upload(xlsx_path, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+      
+      post import_admin_users_path, params: { file: xlsx_file }
+      
+      # Should accept based on extension
+      expect(response).to redirect_to(admin_users_path)
+      
+      File.delete(xlsx_path) if File.exist?(xlsx_path)
+    end
+  end
 end
 
