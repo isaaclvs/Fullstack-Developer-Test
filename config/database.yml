@@ -20,8 +20,13 @@ development:
 # re-generated from your development database when you run "rake".
 # Do not set this db to the same as development or production.
 test:
-  <<: *default
+  adapter: postgresql
+  encoding: unicode
   database: user_test_test
+  pool: 5
+  username: postgres
+  password: postgres
+  host: localhost
 
 production:
   <<: *default

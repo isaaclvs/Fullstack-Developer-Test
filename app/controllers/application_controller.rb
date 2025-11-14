@@ -17,4 +17,8 @@ class ApplicationController < ActionController::Base
       profile_path
     end
   end
+
+  def require_admin!
+    raise Pundit::NotAuthorizedError unless current_user&.admin?
+  end
 end
