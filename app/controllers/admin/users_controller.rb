@@ -55,6 +55,39 @@ class Admin::UsersController < ApplicationController
     redirect_to admin_users_path, notice: "Updated user role."
   end
 
+  def import
+    authorize User
+    
+    if params[:file].blank?
+      redirect_to admin_users_path, alert: "Please select a file to import."
+      return
+    end
+
+    # Validate file type
+    allowed_types = ['text/csv', 'application/vnd.ms-excel', 
+                     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                     'application/csv', 'text/comma-separated-values']
+    unless params[:file].content_type.in?(allowed_types) || 
+           ['.csv', '.xls', '.xlsx'].include?(File.extname(params[:file].original_filename).downcase)
+      redirect_to admin_users_path, alert: "Invalid file type. Please upload a CSV or Excel file."
+      return
+    end
+
+    # Save uploaded file temporarily
+    file_extension = File.extname(params[:file].original_filename)
+    temp_file = Tempfile.new(['user_import', file_extension])
+    temp_file.binmode
+    temp_file.write(params[:file].read)
+    temp_file.rewind
+    file_path = temp_file.path
+    temp_file.close
+
+    # Enqueue job
+    UserImportJob.perform_later(file_path, current_user.id)
+
+    redirect_to admin_users_path, notice: "Import started. Users will be created in the background."
+  end
+
   private
 
   def set_user
